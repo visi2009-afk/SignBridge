@@ -68,3 +68,10 @@ The e-paper screen will display what the two people are saying. At its base—mu
 | 2 | − (black) |
 
 First of all, we can see that the battery has 2 wires: red and black. The red one has to be connected to power, and the black one to GND. If we swap them, it will cause a short circuit.
+
+![stanga_fata](images/left_front.png)
+![stanga_spate](images/left_back.png)
+![dreapta_fata](images/right_front.png)
+![dreapta_spate](images/right_back.png)
+![hub_fata](images/hub_front.png)
+![hub_spate](images/hub_back.png)
