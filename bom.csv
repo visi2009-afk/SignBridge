@@ -9,12 +9,12 @@ USB-C connector 16P,3,"Glove, Hub",C165948,https://www.lcsc.com/product-detail/C
 Pin header 1x6 2.54mm,2,Glove,C37208,https://www.lcsc.com/product-detail/C37208.html,0.0438,0.0876
 Pin header 1x20 2.54mm (cut into 4 x 1x5),1,"Glove, IMU",C50981,https://www.lcsc.com/product-detail/C50981.html,0.0865,0.0865
 P-MOSFET AO3401A,3,"Glove, Hub",C15127,https://www.lcsc.com/product-detail/C15127.html,0.0573,0.1719
-Resistor 3k 0603,3,"Glove, Hub",C4211,https://www.lcsc.com/product-detail/C4211.html,0.001,0.003
-Resistor 1k 0603,3,"Glove, Hub",C21190,https://www.lcsc.com/product-detail/C21190.html,0.001,0.003
-Resistor 5.1k 0603,6,"Glove, Hub",C23186,https://www.lcsc.com/product-detail/C23186.html,0.001,0.006
-Resistor 100k 0603,9,"Glove, Hub",C25803,https://www.lcsc.com/product-detail/C25803.html,0.0015,0.0135
-Resistor 10k 0603,13,"Glove, Hub",C25804,https://www.lcsc.com/product-detail/C25804.html,0.0009,0.0117
-Resistor 4.7k 0603,4,Glove,C23162,https://www.lcsc.com/product-detail/C23162.html,0.001,0.004
+Resistor 3k 0603,3,"Glove, Hub",C4211,https://www.lcsc.com/product-detail/C4211.html,0.01,0.03
+Resistor 1k 0603,3,"Glove, Hub",C21190,https://www.lcsc.com/product-detail/C21190.html,0.01,0.03
+Resistor 5.1k 0603,6,"Glove, Hub",C23186,https://www.lcsc.com/product-detail/C23186.html,0.01,0.06
+Resistor 100k 0603,9,"Glove, Hub",C25803,https://www.lcsc.com/product-detail/C25803.html,0.01,0.09
+Resistor 10k 0603,13,"Glove, Hub",C25804,https://www.lcsc.com/product-detail/C25804.html,0.01,0.13
+Resistor 4.7k 0603,4,Glove,C23162,https://www.lcsc.com/product-detail/C23162.html,0.01,0.04
 Slide switch PCM12 (ON/OFF),3,"Glove, Hub",C221841,https://www.lcsc.com/product-detail/C221841.html,1.2005,3.6015
 Push button TS-1187A (RST/BOOT),6,"Glove, Hub",C318884,https://www.lcsc.com/product-detail/C318884.html,0.0193,0.1158
 Charger IC TP4056,3,"Glove, Hub",C16581,https://www.lcsc.com/product-detail/C16581.html,0.1864,0.5592
@@ -26,8 +26,9 @@ Pin header 2x4 2.54mm,1,Hub,C53207328,https://www.lcsc.com/product-detail/C53207
 LiPo battery 3.7V with JST PH 2.0 connector,3,"Glove, Hub",Adafruit 2011,https://www.adafruit.com/product/2011,12.5,37.5
 Flex sensor 2.2 inch,10,Glove,Adafruit 1070,https://www.adafruit.com/product/1070,7.16,71.6
 "Silicone wire 26AWG 2m (red, black, blue, yellow)",4,"Glove, IMU",Adafruit 1970,https://www.adafruit.com/product/1970,0.95,3.8
-"PCB - glove board (JLCPCB, 5 pcs)",1,Glove,-,hardware/glove/gerbers.zip,4,4
-"PCB - IMU board (JLCPCB, 5 pcs) + assembly of 2 pcs (estimate)",1,IMU,-,hardware/imu/gerbers.zip,18,18
-"PCB - hub board (JLCPCB, 5 pcs)",1,Hub,-,hardware/hub/gerbers.zip,4,4
-"Shipping (JLCPCB, UPS)",1,-,-,,25.99,25.99
-TOTAL,,,,,,218.09
+"PCB - glove board (JLCPCB, 5 pcs)",1,Glove,-,https://jlcpcb.com,4,4
+"PCB - IMU board (JLCPCB, 5 pcs) + assembly of 2 pcs (estimate)",1,IMU,-,https://jlcpcb.com,18,18
+"PCB - hub board (JLCPCB, 5 pcs)",1,Hub,-,https://jlcpcb.com,4,4
+"Shipping (JLCPCB, UPS)",1,-,-,https://jlcpcb.com,25.99,25.99
+Tax (import VAT ~21% on LCSC + Adafruit parts),1,-,-,-,36,36
+TOTAL,,,,,,254.49
