@@ -4,6 +4,25 @@ SignBridge is a hardware project that helps deaf people from other countries to 
 
 For example, take a person from America and a person from China, both of whom are hearing-impaired. The person from America puts on the gloves and begins to use gestures. What is gestured appears on the screen—in English, and below that in Chinese—so that the person wearing the prototype can also see what is being gestured. This helps to avoid misunderstandings.
 
+## How it works
+
+```
+Glove (flex + IMU) --ESP-NOW--> Hub --USB--> Laptop (Python model)
+                                 ^                  |
+                                 +------ word ------+
+                          Hub shows the word on the e-paper
+```
+
+1. **The gloves read the hand.** 50 times per second, each glove reads its 5 flex sensors (how much every finger is bent) and the IMU (how the hand moves and rotates).
+2. **The gloves send the data to the hub.** Every reading is packed into a small 39-byte message, together with the hand ID (left or right), and sent wirelessly to the hub with ESP-NOW.
+3. **The hub sends the data to the laptop.** The hub forwards each reading to the laptop over USB, as one line of numbers.
+4. **The laptop recognizes the sign.** A Python program collects the readings for one sign and a trained model decides which word it is. There is a separate model for each sign language (ASL and CSL).
+5. **The word goes back to the hub.** The laptop sends the word to the hub (for example `WORD:hello`), and the hub shows it on the e-paper screen, together with the active sign language.
+
+To train the model, `software/glove_recorder.py` records 5–10 samples of every sign from the gloves and saves them in a file for each sign language.
+
+**Status:** the glove and hub firmware is tested in the Wokwi simulator. The recognition model is being adapted from camera data to glove data. Showing the word in the other person's language (for example English and Chinese) is planned next.
+
 ## Hardware
 
 ### Glove board
