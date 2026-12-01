@@ -2,31 +2,47 @@
 //  SignBridge - firmware mănușă (glove.ino)
 //  MCU: ESP32-S3
 //  Intrări: 5 senzori flex pe GPIO1..GPIO5 (analogRead)
-//           IMU LSM6DS3TR-C pe I2C: SDA=GPIO8, SCL=GPIO9, INT=GPIO10
-//  Ieșiri:  ESP-NOW broadcast (struct binar, 39 de octeți)
+//           IMU pe I2C: SDA=GPIO8, SCL=GPIO9, INT=GPIO10
+//           (LSM6DS3TR-C pe mănușă sau MPU6050 pe placa de dezvoltare / Wokwi)
+//  Ieșiri:  ESP-NOW broadcast (struct binar, 39 de octeți), dacă e pornit
 //           Serial CSV pentru debug: hand,t,f1..f5,ax,ay,az,gx,gy,gz
 // =============================================================
 
+// ---------- Setări de compilare ----------
 // Ce mână e placa asta: 0 = stânga, 1 = dreapta.
 // Încarci codul o dată cu 0 pe o placă și o dată cu 1 pe cealaltă.
 #define HAND 0
 
-// 1 = simulare în Wokwi (IMU-ul din Wokwi e MPU6050, fără ESP-NOW)
-// 0 = placa reală (LSM6DS3TR-C + ESP-NOW)
-#define SIM_WOKWI 1
+// Ce IMU are placa:
+//   1 = MPU6050      (Wokwi sau placa de dezvoltare)
+//   0 = LSM6DS3TR-C  (mănușa SignBridge)
+#define IMU_MPU6050 1
+
+// ESP-NOW:
+//   1 = trimite cadrele la hub
+//   0 = doar Serial (Wokwi nu simulează ESP-NOW)
+#define USE_ESPNOW 0
+
+// Combinații:
+//   Wokwi:                         IMU_MPU6050 1, USE_ESPNOW 0
+//   placă de dezvoltare + MPU6050: IMU_MPU6050 1, USE_ESPNOW 1
+//   mănușa SignBridge:             IMU_MPU6050 0, USE_ESPNOW 1
 
 #include <Wire.h>
 #include <string.h>
 #include <Adafruit_Sensor.h>
 
-#if SIM_WOKWI
+#if IMU_MPU6050
   #include <Adafruit_MPU6050.h>
   Adafruit_MPU6050 imu;
 #else
-  #include <WiFi.h>
-  #include <esp_now.h>
   #include <Adafruit_LSM6DS3TRC.h>
   Adafruit_LSM6DS3TRC imu;
+#endif
+
+#if USE_ESPNOW
+  #include <WiFi.h>
+  #include <esp_now.h>
 #endif
 
 // ---------- Pinii ----------
@@ -58,15 +74,16 @@ uint32_t lastSampleMs = 0;
 
 // ---------------------------------------------------------------
 bool initIMU() {
-#if SIM_WOKWI
-  return imu.begin(0x68, &Wire);
+#if IMU_MPU6050
+  if (imu.begin(0x68, &Wire)) return true;       // AD0 la GND (implicit)
+  return imu.begin(0x69, &Wire);                 // AD0 la 3V3
 #else
   if (imu.begin_I2C(0x6A, &Wire)) return true;   // adresa implicită
   return imu.begin_I2C(0x6B, &Wire);             // adresa alternativă
 #endif
 }
 
-#if !SIM_WOKWI
+#if USE_ESPNOW
 void initEspNow() {
   WiFi.mode(WIFI_STA);
   WiFi.disconnect();
@@ -113,7 +130,7 @@ void setup() {
     while (true) delay(1000);
   }
 
-#if !SIM_WOKWI
+#if USE_ESPNOW
   initEspNow();
 #endif
 
@@ -146,7 +163,7 @@ void loop() {
   m.gz = gyr.gyro.z;
 
   // 3. Trimite la hub
-#if !SIM_WOKWI
+#if USE_ESPNOW
   esp_now_send(HUB_MAC, (uint8_t *)&m, sizeof(m));
 #endif
 
