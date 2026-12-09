@@ -1,48 +1,31 @@
 # SignBridge
 
-**Smart gloves that turn sign language into text, so deaf people who use different sign languages can understand each other.**
+**SignBridge helps deaf people from different countries understand each other.**
 
 ![SignBridge glove](images/left_front.png)
 
 ## What is SignBridge?
 
-There is no single sign language in the world. A deaf person from the USA uses American Sign Language, while a deaf person from China uses Chinese Sign Language, and the two languages are completely different. SignBridge tries to close that gap.
+This project is not really about innovation. I just want to help people communicate, even when they don't speak the same language. One form of communication is sign language, which is not the same in every country. For now, SignBridge works between two countries. I picked ASL (American Sign Language) and CSL (Chinese Sign Language).
 
-The project consists of two gloves and one hub. Each glove has 5 flex sensors (one for every finger), a 6-axis IMU and a custom ESP32-S3 board that connects everything. The hub has an e-paper screen that shows the word the wearer is signing.
+The project consists of two gloves and a hub. Each glove has five flex sensors, a 6-axis IMU (Inertial Measurement Unit), and a custom ESP32-S3 board. The hub has an e-paper screen and a custom ESP32-S3 board.
 
-For example, a deaf person from the USA puts on the gloves and starts signing. The word appears on the hub's screen, so the other person can read it. The final goal is to show the word both in the signer's language and in the other person's language (for example English, and Chinese below it), so that both people see the same thing and avoid misunderstandings.
+For example, imagine a Chinese person and an American person. With SignBridge, they can have a real conversation instead of guessing each other's gestures.
 
 ## Why I made it
 
-I am interested in technology that helps people with disabilities. Before SignBridge, I built a guide robot for visually impaired people, and I wanted my next project to help another group: deaf people. When I found out that there is no single sign language, and that deaf people from different countries often cannot understand each other, I wanted to build something that could translate between sign languages. Fallen was the perfect chance to design my own PCBs and turn this idea into a real device.
-
-
-## Features
-
-- Two gloves (left and right), each with 5 flex sensors and a 6-axis IMU (LSM6DS3TR-C)
-- Custom PCBs designed in KiCad: a glove board, a small IMU board for the palm, and a hub board
-- ESP32-S3 on every board
-- Wireless link between the gloves and the hub with ESP-NOW (no router needed)
-- 4.2" e-paper screen on the hub
-- Support for two sign languages (one recognition model for each)
-- Every board charges from its own USB-C port and runs on a LiPo battery
+I have been into STEM for a while. Before this, I built a robot that helps blind people. Now I wanted to try something new. My mother teaches students with visual impairments, and that gave me the idea. I want to show that everyone has something to say, with words, writing or signs.
 
 ## How it works
+
+Daniel is Chinese and John is American. Daniel puts on the gloves and starts signing. The hub shows what he says in Chinese, so he can check it is correct, and in English, so John can read it. The goal is the same in the other direction too.
 
 ```
 Glove (flex + IMU) --ESP-NOW--> Hub --USB--> Laptop (Python model)
                                  ^                  |
                                  +------ word ------+
-                          Hub shows the word on the e-paper
+                          Hub shows the word on the screen
 ```
-
-1. **The gloves read the hand.** 50 times per second, each glove reads its 5 flex sensors (how much every finger is bent) and the IMU (how the hand moves and rotates).
-2. **The gloves send the data to the hub.** Every reading is packed into a small 39-byte message, together with the hand ID (left or right), and sent wirelessly to the hub with ESP-NOW.
-3. **The hub sends the data to the laptop.** The hub forwards each reading to the laptop over USB, as one line of numbers.
-4. **The laptop recognizes the sign.** A Python program collects the readings for one sign and a trained model decides which word it is. There is a separate model for each sign language.
-5. **The word goes back to the hub.** The laptop sends the word to the hub (for example `WORD:hello`), and the hub shows it on the e-paper screen, together with the active sign language (`LANG:ASL` or `LANG:CSL`).
-
-To train the model, `software/glove_recorder.py` records 5–10 samples of every sign from the gloves and saves them in a separate file for each sign language.
 
 ## Hardware
 
@@ -125,20 +108,6 @@ The battery has two wires: the red one goes to + and the black one to GND. Check
 
 The full list of parts, with LCSC/Adafruit links and prices, is in [`bom.csv`](bom.csv). The total is about **$254**, including PCBs, shipping and import tax.
 
-## Build story
-
-- **Choosing the IMU.** I chose the LSM6DS3TR-C instead of a BNO085 because:
-  - it is much cheaper (under $1 on LCSC, while a BNO085 costs much more);
-  - it is available on LCSC, so JLCPCB can solder it for me;
-  - it is very small (3 × 2.5 mm), so the IMU board can be tiny and fit in the palm;
-  - I don't need the BNO085's built-in sensor fusion, because the model works directly with the raw accelerometer and gyroscope values.
-- **IMU in the palm.** I decided to put the IMU on a separate small board in the palm, cabled to the main board on the back of the hand.
-- **No breadboard on the glove.** I wanted the gloves to be worn, so I used pin headers for the flex sensors and the IMU cable instead of a breadboard or soldered wires.
-- **JLCPCB problems.** Some parts were out of stock, so I replaced the ESP32-S3-N16R8 with the N8 version and changed the buttons. J4 was matched to a 1×20 header by mistake, and J3/J4 were rotated in the placement preview, so I had to fix them.
-- **Assembly cost.** Full assembly was about $90 for 2 boards and took 4–5 days. To save money and time, JLCPCB assembles only the small parts and I solder the ESP32 modules and the headers myself.
-- **The model.** My teammate's first model worked with a camera (MediaPipe, 21 points per hand). We are adapting it to the glove data: 5 flex values and 6 IMU values per hand.
-- **Testing without the boards.** While waiting for the PCBs, I tested the firmware in the Wokwi simulator, with potentiometers instead of flex sensors and an MPU6050 instead of the LSM6DS3TR-C. There I found a wiring mistake: two potentiometers were on the wrong GPIO pins.
-
 ## How to build it
 
 ### Firmware (gloves and hub)
@@ -153,13 +122,6 @@ The full list of parts, with LCSC/Adafruit links and prices, is in [`bom.csv`](b
 2. Connect the hub to the laptop over USB and find its COM port.
 3. `python software/glove_recorder.py --port COM5 --lang asl`
 4. Type the word, press SPACE, make the sign, press SPACE again. Repeat 5–10 times for each word.
-
-## Tech stack
-
-- **Hardware:** KiCad, JLCPCB (PCB + assembly), ESP32-S3-WROOM-1, LSM6DS3TR-C, flex sensors, 4.2" e-paper
-- **Firmware:** C++ (Arduino), ESP-NOW, Adafruit sensor libraries, GxEPD2
-- **Software:** Python, pyserial, a PCA + SVM model for sign recognition
-- **Testing and design:** Wokwi simulator, Blender (glove model)
 
 ## Status and what's next
 
